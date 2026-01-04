@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>大滿貫形音義大挑戰</title>
+    <style>
+        body { font-family: "Microsoft JhengHei", sans-serif; background-color: #f4f4f9; display: flex; justify-content: center; align-items: center; min-height: 100vh; margin: 0; padding: 20px; box-sizing: border-box; }
+        .quiz-container { background: white; padding: 30px; border-radius: 15px; box-shadow: 0 4px 20px rgba(0,0,0,0.1); max-width: 600px; width: 100%; text-align: center; margin-bottom: 40px; /* 留點空間給下方文字 */ }
+        
+        h1 { color: #333; font-size: 24px; margin-bottom: 5px; margin-top: 0; }
+        
+        /* 分數區塊 */
+        #score-box { font-size: 14px; color: #666; margin-bottom: 15px; background: #eee; display: inline-block; padding: 5px 15px; border-radius: 20px;}
+        
+        hr { border: 0; height: 1px; background: #eee; margin: 20px 0; }
+
+        /* 題目區塊 */
+        .question-box { font-size: 20px; margin: 20px 0; color: #2c3e50; font-weight: bold; line-height: 1.5; text-align: left; }
+        
+        /* 選項區塊 */
+        .options-box { display: flex; flex-direction: column; gap: 12px; }
+        
+        button { 
+            padding: 15px; 
+            font-size: 16px; 
+            cursor: pointer; 
+            border: 2px solid #e0e0e0; 
+            background: white; 
+            border-radius: 8px; 
+            transition: all 0.2s; 
+            text-align: left; 
+            position: relative;
+            color: #444;
+        }
+        
+        button:hover:not([disabled]) { background-color: #f8f9fa; border-color: #bbb; }
+        
+        /* 答對樣式 */
+        button.correct { background-color: #d4edda; border-color: #28a745; color: #155724; font-weight: bold; }
+        /* 答錯樣式 */
+        button.wrong { background-color: #f8d7da; border-color: #dc3545; color: #721c24; opacity: 0.8; }
+
+        /* 解析區塊 */
+        #feedback-box {
+            margin-top: 20px;
+            padding: 20px;
+            border-radius: 8px;
+            text-align: left;
+            display: none; 
+            line-height: 1.6;
+            font-size: 16px;
+        }
+        .feedback-correct { background-color: #e8f5e9; border-left: 5px solid #28a745; color: #2e7d32; }
+        .feedback-wrong { background-color: #ffebee; border-left: 5px solid #c62828; color: #c62828; }
+
+        /* 下一題按鈕 */
+        #next-btn { 
+            margin-top: 20px; 
+            background-color: #3498db; 
+            color: white; 
+            border: none; 
+            display: none; 
+            text-align: center; 
+            width: 100%; 
+            font-weight: bold;
+            font-size: 18px;
+        }
+        #next-btn:hover { background-color: #2980b9; color: white; border: none; }
+
+        /* --- 新增：右下角署名樣式 --- */
+        .footer-credit {
+            position: fixed;       /* 固定位置 */
+            bottom: 10px;          /* 距離底部 10px */
+            right: 15px;           /* 距離右邊 15px */
+            font-size: 12px;       /* 字體大小 */
+            color: #888;           /* 灰色字體，比較不干擾 */
+            background-color: rgba(255, 255, 255, 0.8); /* 半透明背景，防止擋住文字時看不清楚 */
+            padding: 5px 10px;
+            border-radius: 5px;
+            z-index: 1000;         /* 確保在最上層 */
+            pointer-events: none;  /* 讓滑鼠點擊可以直接穿透它（如果不小心擋到按鈕） */
+        }
+    </style>
+</head>
+<body>
+
+<div class="quiz-container">
+    <h1>📝 大滿貫形音義大挑戰</h1>
+    <div id="score-box">得分: <span id="score">0</span> / 題數: <span id="total">0</span></div>
+    
+    <div id="quiz-area">
+        <div class="question-box" id="question-text">載入中...</div>
+        <div class="options-box" id="options-area"></div>
+    </div>
+
+    <div id="feedback-box"></div>
+
+    <button id="next-btn" onclick="loadQuestion()">下一題 ➔</button>
+</div>
+
+<div class="footer-credit">武陵高中譚家麒老師整理製作</div>
+
+<script>
+    // ---------------------------------------------------
+    // 完整 50 題資料庫
+    // ---------------------------------------------------
+    const database = [
+    // --- 第 82 頁 ---
+    {
+        q: "「稗官野史」的「稗」字讀音為何？",
+        options: ["A. ㄅㄞˋ", "B. ㄅㄟ", "C. ㄆㄧˊ", "D. ㄅㄧˋ"],
+        ans: 0,
+        note: "解析：稗，ㄅㄞˋ。稗官指小官。野史指私家編撰的史書。(參見大滿貫第 82 頁)"
+    },
+    {
+        q: "下列詞語中，「裨」字讀音為「ㄅㄧˋ」的是？",
+        options: ["A. 裨益", "B. 裨海紀遊", "C. 偏裨", "D. 裨將"],
+        ans: 0,
+        note: "解析：裨益 (ㄅㄧˋ) 意指益處。B、C、D 皆讀 ㄆㄧˊ。(參見大滿貫第 82 頁)"
+    },
+    {
+        q: "「如喪考妣」的「妣」讀音與下列何者相同？",
+        options: ["A. 批", "B. 比", "C. 避", "D. 屁"],
+        ans: 1,
+        note: "解析：妣，讀作 ㄅㄧˇ (三聲)。指死去的母親。(參見大滿貫第 82 頁)"
+    },
+    {
+        q: "下列哪一個「炮」字的讀音不同於其他三者？",
+        options: ["A. 炮製", "B. 炮烙", "C. 炮火", "D. 炮羊肉"],
+        ans: 2,
+        note: "解析：炮火讀 ㄆㄠˋ。其他如如法炮製、炮烙皆讀 ㄆㄠˊ。(參見大滿貫第 82 頁)"
+    },
+    {
+        q: "「睥睨群雄」的「睥」讀音為何？",
+        options: ["A. ㄅㄟ", "B. ㄆㄧˋ", "C. ㄅㄧˋ", "D. ㄅㄧ"],
+        ans: 2,
+        note: "解析：睥睨，ㄅㄧˋ ㄋㄧˋ。斜眼看人，形容傲慢。(參見大滿貫第 82 頁)"
+    },
+    // --- 第 83 頁 ---
+    {
+        q: "「復辟」一詞的正確讀音為何？",
+        options: ["A. ㄈㄨˋ ㄅㄧˋ", "B. ㄈㄨˋ ㄆㄧˋ", "C. ㄈㄨˋ ㄅㄧ", "D. ㄈㄨˋ ㄆㄧ"],
+        ans: 0,
+        note: "解析：復辟 (ㄅㄧˋ)。意指失去君位者重登寶座。(參見大滿貫第 83 頁)"
+    },
+    {
+        q: "下列詞語中，「剽」字讀音正確的是？",
+        options: ["A. 剽(ㄆㄧㄠ)竊", "B. 剽(ㄆㄧㄠˋ)竊", "C. 剽(ㄅㄧㄠ)竊", "D. 剽(ㄆㄧㄠˇ)竊"],
+        ans: 1,
+        note: "解析：剽竊、剽悍，皆讀 ㄆㄧㄠˋ (四聲)。(參見大滿貫第 83 頁)"
+    },
+    {
+        q: "「靡靡之音」的「靡」讀音為何？",
+        options: ["A. ㄇㄧˊ", "B. ㄇㄧˇ", "C. ㄇㄛˋ", "D. ㄇㄚˊ"],
+        ans: 1,
+        note: "解析：靡靡之音，讀 ㄇㄧˇ。指頹廢淫蕩的音樂。(參見大滿貫第 83 頁)"
+    },
+    {
+        q: "下列何者讀音為「ㄇㄛˋ」？",
+        options: ["A. 觀摩", "B. 臨摹", "C. 漠不關心", "D. 模範"],
+        ans: 2,
+        note: "解析：漠 (ㄇㄛˋ)。A、B、D 皆讀 ㄇㄛˊ。(參見大滿貫第 83 頁)"
+    },
+    {
+        q: "「分娩」的「娩」讀音為何？",
+        options: ["A. ㄨㄢˇ", "B. ㄇㄧㄢˇ", "C. ㄇㄢˇ", "D. ㄈㄢ"],
+        ans: 1,
+        note: "解析：分娩，ㄇㄧㄢˇ。(參見大滿貫第 83 頁)"
+    },
+    {
+        q: "「斐然成章」的「斐」讀音為何？",
+        options: ["A. ㄈㄟ", "B. ㄈㄟˇ", "C. ㄈㄟˋ", "D. ㄆㄟˊ"],
+        ans: 1,
+        note: "解析：斐，ㄈㄟˇ。形容文采美盛。(參見大滿貫第 83 頁)"
+    },
+    // --- 第 84 頁 ---
+    {
+        q: "「防微杜漸」的「防」字，在講義中歸類於哪個偏旁？",
+        options: ["A. 方", "B. 甫", "C. 攴", "D. 戶"],
+        ans: 0,
+        note: "解析：偏旁「方」。防 (ㄈㄤˊ)。(參見大滿貫第 84 頁)"
+    },
+    {
+        q: "「驚魂甫定」的「甫」意思為何？",
+        options: ["A. 廣大", "B. 剛剛、才", "C. 美男子", "D. 輔佐"],
+        ans: 1,
+        note: "解析：甫，剛剛、方才。(參見大滿貫第 84 頁)"
+    },
+    {
+        q: "「簞食壺漿」的「簞」字義為何？",
+        options: ["A. 湯匙", "B. 盛飯的圓形竹器", "C. 酒杯", "D. 車子"],
+        ans: 1,
+        note: "解析：簞，古代盛飯的圓形竹器。(參見大滿貫第 84 頁)"
+    },
+    // --- 第 85 頁 ---
+    {
+        q: "「未雨綢繆」的「繆」讀音為何？",
+        options: ["A. ㄇㄧㄡˋ", "B. ㄌㄧㄠˊ", "C. ㄇㄡˊ", "D. ㄐㄧㄠ"],
+        ans: 2,
+        note: "解析：未雨綢繆，ㄇㄡˊ。意指事先做好準備。(參見大滿貫第 85 頁)"
+    },
+    {
+        q: "「剛毅木訥」的「訥」讀音為何？",
+        options: ["A. ㄋㄚˋ", "B. ㄋㄜˋ", "C. ㄖㄨㄟˋ", "D. ㄓㄨㄛˊ"],
+        ans: 1,
+        note: "解析：訥，ㄋㄜˋ (四聲)。(參見大滿貫第 85 頁)"
+    },
+    {
+        q: "「邋遢」的讀音為何？",
+        options: ["A. ㄌㄚ ㄊㄚˋ", "B. ㄌㄚˊ ㄊㄚ", "C. ㄌㄚˇ ㄊㄚ", "D. ㄌㄚ ㄊㄚ"],
+        ans: 0,
+        note: "解析：邋遢，ㄌㄚ ㄊㄚˋ。形容不整潔。(參見大滿貫第 85 頁)"
+    },
+    {
+        q: "「自貽伊戚」的「貽」意思是？",
+        options: ["A. 遺留、招致", "B. 贈送", "C. 快樂", "D. 欺騙"],
+        ans: 0,
+        note: "解析：貽，留給、招致。全句指自己招致禍患。(參見大滿貫第 85 頁)"
+    },
+    {
+        q: "「攝人心魄」的「攝」讀音為何？",
+        options: ["A. ㄋㄧㄝˋ", "B. ㄕㄜˋ", "C. ㄓㄜˊ", "D. ㄊㄧㄝ"],
+        ans: 1,
+        note: "解析：攝，ㄕㄜˋ。(參見大滿貫第 85 頁)"
+    },
+    // --- 第 86 頁 ---
+    {
+        q: "「待價而沽」的「沽」意思為何？",
+        options: ["A. 買", "B. 賣", "C. 估計", "D. 停留"],
+        ans: 1,
+        note: "解析：沽，賣。比喻人等待機會，為世所用。(參見大滿貫第 86 頁)"
+    },
+    {
+        q: "「指桑罵槐」的「槐」讀音為何？",
+        options: ["A. ㄍㄨㄟ", "B. ㄎㄨㄟ", "C. ㄏㄨㄞˊ", "D. ㄨㄟˊ"],
+        ans: 2,
+        note: "解析：槐，ㄏㄨㄞˊ。(參見大滿貫第 86 頁)"
+    },
+    {
+        q: "「不虞匱乏」的「匱」讀音為何？",
+        options: ["A. ㄍㄨㄟˋ", "B. ㄎㄨㄟˋ", "C. ㄧˊ", "D. ㄐㄧㄢ"],
+        ans: 1,
+        note: "解析：匱，ㄎㄨㄟˋ。缺乏之意。(參見大滿貫第 86 頁)"
+    },
+    {
+        q: "「病入膏肓」的「肓」讀音為何？",
+        options: ["A. ㄇㄤˊ", "B. ㄏㄨㄤ", "C. ㄩˋ", "D. ㄍㄠ"],
+        ans: 1,
+        note: "解析：肓，ㄏㄨㄤ。指心臟與橫膈膜之間的部位。(參見大滿貫第 86 頁)"
+    },
+    // --- 第 87 頁 ---
+    {
+        q: "「婀娜多姿」的「婀」讀音為何？",
+        options: ["A. ㄚ", "B. ㄜ", "C. ㄎㄜ", "D. ㄧ"],
+        ans: 1,
+        note: "解析：婀，ㄜ。(參見大滿貫第 87 頁)"
+    },
+    {
+        q: "「海市蜃樓」的「蜃」讀音為何？",
+        options: ["A. ㄔㄣˊ", "B. ㄕㄣˋ", "C. ㄓㄣˋ", "D. ㄔㄨㄣˊ"],
+        ans: 1,
+        note: "解析：蜃，ㄕㄣˋ。傳說中的大蛤蜊。(參見大滿貫第 87 頁)"
+    },
+    {
+        q: "「蠱惑人心」的「蠱」讀音為何？",
+        options: ["A. ㄔㄨㄥˊ", "B. ㄍㄨˇ", "C. ㄓㄨㄥ", "D. ㄏㄨㄣˊ"],
+        ans: 1,
+        note: "解析：蠱，ㄍㄨˇ。(參見大滿貫第 87 頁)"
+    },
+    // --- 第 88 頁 ---
+    {
+        q: "「佶屈聱牙」的「佶」讀音為何？",
+        options: ["A. ㄐㄧˊ", "B. ㄐㄧㄝˊ", "C. ㄐㄧ", "D. ㄍㄠˋ"],
+        ans: 0,
+        note: "解析：佶，ㄐㄧˊ。形容文句艱澀難懂。(參見大滿貫第 88 頁)"
+    },
+    {
+        q: "「目不暇給」的「給」讀音為何？",
+        options: ["A. ㄍㄟˇ", "B. ㄐㄧˇ", "C. ㄏㄜˊ", "D. ㄐㄧㄝˊ"],
+        ans: 1,
+        note: "解析：給，ㄐㄧˇ。供給。(參見大滿貫第 88 頁)"
+    },
+    {
+        q: "「好整以暇」的意思是？",
+        options: ["A. 喜歡整理東西", "B. 繁忙中從容不迫", "C. 準備好去度假", "D. 做事拖拖拉拉"],
+        ans: 1,
+        note: "解析：在紛亂繁忙中顯得從容不迫。(參見大滿貫第 88 頁)"
+    },
+    // --- 第 89 頁 ---
+    {
+        q: "「怙惡不悛」的「悛」讀音為何？",
+        options: ["A. ㄑㄩ", "B. ㄑㄩㄢ", "C. ㄐㄩㄣˋ", "D. ㄌㄥˊ"],
+        ans: 1,
+        note: "解析：悛，ㄑㄩㄢ。悔改。(參見大滿貫第 89 頁)"
+    },
+    {
+        q: "「光風霽月」的「霽」讀音為何？",
+        options: ["A. ㄐㄧˋ", "B. ㄑㄧˊ", "C. ㄓㄞ", "D. ㄐㄧㄝ"],
+        ans: 0,
+        note: "解析：霽，ㄐㄧˋ。雨後天晴。(參見大滿貫第 89 頁)"
+    },
+    {
+        q: "「狙擊」的「狙」讀音為何？",
+        options: ["A. ㄗㄨˇ", "B. ㄐㄩ", "C. ㄑㄩ", "D. ㄐㄩㄝ"],
+        ans: 1,
+        note: "解析：狙，ㄐㄩ。(參見大滿貫第 89 頁)"
+    },
+    // --- 第 90 頁 ---
+    {
+        q: "「唯妙唯肖」的「肖」讀音為何？",
+        options: ["A. ㄒㄧㄠ", "B. ㄒㄧㄠˋ", "C. ㄒㄩㄝ", "D. ㄕㄠ"],
+        ans: 1,
+        note: "解析：肖，ㄒㄧㄠˋ。相似。(參見大滿貫第 90 頁)"
+    },
+    {
+        q: "「一語成讖」的「讖」讀音為何？",
+        options: ["A. ㄔㄣˋ", "B. ㄒㄧㄢ", "C. ㄐㄧㄢ", "D. ㄗㄢˋ"],
+        ans: 0,
+        note: "解析：讖，ㄔㄣˋ。預言。(參見大滿貫第 90 頁)"
+    },
+    {
+        q: "「烜赫」的「烜」讀音為何？",
+        options: ["A. ㄒㄩㄢ", "B. ㄒㄩㄢˇ", "C. ㄏㄨㄢˊ", "D. ㄉㄢˋ"],
+        ans: 1,
+        note: "解析：烜，ㄒㄩㄢˇ。聲威盛大。(參見大滿貫第 90 頁)"
+    },
+    // --- 第 91 頁 ---
+    {
+        q: "「瞻仰」的「瞻」與下列何者讀音相同？",
+        options: ["A. 贍養", "B. 沾染", "C. 膽量", "D. 擔憂"],
+        ans: 1,
+        note: "解析：瞻，ㄓㄢ。贍養讀 ㄕㄢˋ；膽讀 ㄉㄢˇ。(參見大滿貫第 91 頁)"
+    },
+    {
+        q: "「風流倜儻」的「倜」讀音為何？",
+        options: ["A. ㄔㄡˊ", "B. ㄊㄧˋ", "C. ㄉㄧㄠ", "D. ㄓㄡ"],
+        ans: 1,
+        note: "解析：倜，ㄊㄧˋ。倜儻，英俊瀟灑，不拘泥。(參見大滿貫第 91 頁)"
+    },
+    // --- 第 92 頁 ---
+    {
+        q: "「乳臭未乾」的「臭」讀音為何？",
+        options: ["A. ㄔㄡˋ", "B. ㄒㄧㄡˋ", "C. ㄒㄧㄡ", "D. ㄔㄡ"],
+        ans: 1,
+        note: "解析：乳臭，ㄒㄧㄡˋ。指氣味。(參見大滿貫第 92 頁)"
+    },
+    {
+        q: "「相形見絀」的「絀」讀音為何？",
+        options: ["A. ㄓㄨㄛó", "B. ㄔㄨˋ", "C. ㄑㄩ", "D. ㄔㄨ"],
+        ans: 1,
+        note: "解析：絀，ㄔㄨˋ。不足、短缺。(參見大滿貫第 92 頁)"
+    },
+    {
+        q: "「甚囂塵上」的「甚」意思為何？",
+        options: ["A. 甚至", "B. 非常、劇烈", "C. 什麼", "D. 小心"],
+        ans: 1,
+        note: "解析：甚，劇烈、厲害。(參見大滿貫第 92 頁)"
+    },
+    {
+        q: "「觥籌交錯」的「觥」讀音為何？",
+        options: ["A. ㄍㄨㄤ", "B. ㄍㄨㄥ", "C. ㄏㄨㄤ", "D. ㄐㄧㄠ"],
+        ans: 1,
+        note: "解析：觥，ㄍㄨㄥ。古代酒器。(參見大滿貫第 92 頁)"
+    },
+    // --- 第 93 頁 ---
+    {
+        q: "「繁文縟節」的「縟」讀音為何？",
+        options: ["A. ㄖㄨˋ", "B. ㄋㄡˋ", "C. ㄖㄨㄛˋ", "D. ㄗㄨˊ"],
+        ans: 0,
+        note: "解析：縟，ㄖㄨˋ。繁多。(參見大滿貫第 93 頁)"
+    },
+    {
+        q: "下列哪一個「燥」字用法正確？",
+        options: ["A. 心浮氣燥", "B. 枯燥乏味", "C. 燥動不安", "D. 暴燥"],
+        ans: 1,
+        note: "解析：枯燥 (ㄗㄠˋ)。A、C、D 應為「躁」 (足部)。(參見大滿貫第 93 頁)"
+    },
+    {
+        q: "「滿目瘡痍」的「瘡」讀音為何？",
+        options: ["A. ㄔㄨㄤ", "B. ㄔㄨㄤˋ", "C. ㄘㄤ", "D. ㄑㄧㄤ"],
+        ans: 0,
+        note: "解析：瘡，ㄔㄨㄤ (一聲)。(參見大滿貫第 93 頁)"
+    },
+    // --- 第 94 頁 ---
+    {
+        q: "「風行草偃」的「偃」讀音為何？",
+        options: ["A. ㄧㄢˇ", "B. ㄧㄢˋ", "C. ㄢ", "D. ㄧㄝˋ"],
+        ans: 0,
+        note: "解析：偃，ㄧㄢˇ。倒下。(參見大滿貫第 94 頁)"
+    },
+    {
+        q: "「虛與委蛇」的「蛇」讀音為何？",
+        options: ["A. ㄕㄜˊ", "B. ㄧˊ", "C. ㄊㄨㄛ", "D. ㄓㄜˊ"],
+        ans: 1,
+        note: "解析：讀作 ㄧˊ。委蛇：敷衍應付的樣子。(參見大滿貫第 94 頁)"
+    },
+    {
+        q: "「揠苗助長」的「揠」讀音為何？",
+        options: ["A. ㄧㄢˋ", "B. ㄧㄚˋ", "C. ㄢ", "D. ㄜˋ"],
+        ans: 1,
+        note: "解析：揠，ㄧㄚˋ。拔起。(參見大滿貫第 94 頁)"
+    },
+    {
+        q: "「韋編三絕」的「韋」字義為何？",
+        options: ["A. 偉大", "B. 違背", "C. 熟牛皮", "D. 書本"],
+        ans: 2,
+        note: "解析：韋，熟牛皮。古代用牛皮繩串連竹簡。(參見大滿貫第 94 頁)"
+    },
+    // --- 第 95 頁 ---
+    {
+        q: "「暴殄天物」的「殄」讀音與意義為何？",
+        options: ["A. ㄓㄣ，珍貴", "B. ㄊㄧㄢˇ，滅絕", "C. ㄊㄧㄢˊ，充滿", "D. ㄉㄞˋ，危險"],
+        ans: 1,
+        note: "解析：殄，ㄊㄧㄢˇ。滅絕、糟蹋。(參見大滿貫第 95 頁)"
+    },
+    {
+        q: "「席不暇暖」的意思是？",
+        options: ["A. 天氣寒冷", "B. 事務繁忙", "C. 待客不周", "D. 喜歡坐冷板凳"],
+        ans: 1,
+        note: "解析：座位還沒坐熱就得起身。形容事務繁忙。(參見大滿貫第 95 頁)"
+    },
+    {
+        q: "「翌日」的意思是？",
+        options: ["A. 昨天", "B. 第二天", "C. 往日", "D. 假日"],
+        ans: 1,
+        note: "解析：翌日，第二天。(參見大滿貫第 95 頁)"
+    },
+    {
+        q: "「翕然從風」的「翕」讀音為何？",
+        options: ["A. ㄒㄧˋ", "B. ㄏㄜˊ", "C. ㄨㄥ", "D. ㄩ"],
+        ans: 0,
+        note: "解析：翕，ㄒㄧˋ。形容一致的樣子。(參見大滿貫第 95 頁)"
+    }
+];
+
+    // ---------------------------------------------------
+    // 程式邏輯區
+    // ---------------------------------------------------
+    let currentScore = 0;
+    let totalAnswered = 0;
+    let currentQuestion = null;
+
+    function loadQuestion() {
+        const randomIndex = Math.floor(Math.random() * database.length);
+        currentQuestion = database[randomIndex];
+        
+        document.getElementById("question-text").innerText = currentQuestion.q;
+        const optionsArea = document.getElementById("options-area");
+        optionsArea.innerHTML = "";
+        
+        // 重置解析區
+        const feedbackBox = document.getElementById("feedback-box");
+        feedbackBox.style.display = "none"; 
+        feedbackBox.className = "";
+        feedbackBox.innerHTML = "";
+        
+        // 隱藏下一題按鈕
+        document.getElementById("next-btn").style.display = "none";
+
+        currentQuestion.options.forEach((opt, index) => {
+            const btn = document.createElement("button");
+            btn.innerText = opt;
+            btn.onclick = () => checkAnswer(index, btn);
+            optionsArea.appendChild(btn);
+        });
+    }
+
+    function checkAnswer(selectedIndex, btnElement) {
+        const buttons = document.querySelectorAll(".options-box button");
+        buttons.forEach(btn => btn.disabled = true);
+
+        totalAnswered++;
+        document.getElementById("total").innerText = totalAnswered;
+
+        const feedbackBox = document.getElementById("feedback-box");
+        feedbackBox.style.display = "block"; // 顯示解析區塊
+
+        if (selectedIndex === currentQuestion.ans) {
+            btnElement.classList.add("correct");
+            currentScore++;
+            document.getElementById("score").innerText = currentScore;
+            
+            // 設定答對的解析樣式
+            feedbackBox.className = "feedback-correct";
+            feedbackBox.innerHTML = "<strong>✅ 答對了！</strong><br><br>" + currentQuestion.note;
+        } else {
+            btnElement.classList.add("wrong");
+            buttons[currentQuestion.ans].classList.add("correct");
+            
+            // 設定答錯的解析樣式
+            feedbackBox.className = "feedback-wrong";
+            feedbackBox.innerHTML = "<strong>❌ 答錯囉！</strong><br><br>" + currentQuestion.note;
+        }
+        
+        // 顯示下一題按鈕
+        document.getElementById("next-btn").style.display = "block";
+    }
+
+    window.onload = loadQuestion;
+</script>
+
+</body>
+</html>
